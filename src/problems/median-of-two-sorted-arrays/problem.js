@@ -1,0 +1,64 @@
+export default {
+    id: 19,
+    title: 'Median of Two Sorted Arrays',
+    difficulty: 'Hard',
+    category: 'Binary Search',
+    description: `Given two sorted arrays \`nums1\` and \`nums2\` of size \`m\` and \`n\` respectively, return **the median** of the two sorted arrays.
+
+The overall run time complexity should be **O(log (m+n))**.`,
+    examples: [
+        { input: 'nums1 = [1,3], nums2 = [2]', output: '2.0', explanation: 'Merged array = [1,2,3] and median is 2.' },
+        { input: 'nums1 = [1,2], nums2 = [3,4]', output: '2.5', explanation: 'Merged array = [1,2,3,4] and median is (2+3)/2 = 2.5.' },
+    ],
+    constraints: ['nums1.length == m', 'nums2.length == n', '0 <= m <= 1000', '0 <= n <= 1000', '1 <= m + n <= 2000', '-10^6 <= nums1[i], nums2[i] <= 10^6'],
+    hints: [
+        'Binary search on the shorter array.',
+        'Partition both arrays such that elements on the left side are smaller than elements on the right side.',
+    ],
+    starterCode: `/**
+ * @param {number[]} nums1
+ * @param {number[]} nums2
+ * @return {number}
+ */
+function findMedianSortedArrays(nums1, nums2) {
+  // Write your solution here
+
+}`,
+    functionName: 'findMedianSortedArrays',
+    editorial: {
+        approach: 'Binary Search on Partition',
+        intuition: `We need to find a partition that divides the combined elements into two equal halves, where every element on the left is smaller than every element on the right. Binary search on the shorter array to find this partition efficiently.`,
+        steps: [
+            'Ensure nums1 is the shorter array.',
+            'Binary search on nums1 to find partition index i. Partition index j in nums2 is derived: \`j = (m + n + 1) / 2 - i\`.',
+            'Check if \`maxLeft1 <= minRight2\` and \`maxLeft2 <= minRight1\`.',
+            'If valid, the median is computed from the boundary elements.',
+            'Adjust the binary search range until the valid partition is found.',
+        ],
+        solution: `function findMedianSortedArrays(nums1, nums2) {
+  if (nums1.length > nums2.length) return findMedianSortedArrays(nums2, nums1);
+  const m = nums1.length, n = nums2.length;
+  let lo = 0, hi = m;
+  while (lo <= hi) {
+    const i = Math.floor((lo + hi) / 2);
+    const j = Math.floor((m + n + 1) / 2) - i;
+    const left1 = i > 0 ? nums1[i - 1] : -Infinity;
+    const right1 = i < m ? nums1[i] : Infinity;
+    const left2 = j > 0 ? nums2[j - 1] : -Infinity;
+    const right2 = j < n ? nums2[j] : Infinity;
+    if (left1 <= right2 && left2 <= right1) {
+      if ((m + n) % 2 === 0) {
+        return (Math.max(left1, left2) + Math.min(right1, right2)) / 2;
+      }
+      return Math.max(left1, left2);
+    } else if (left1 > right2) {
+      hi = i - 1;
+    } else {
+      lo = i + 1;
+    }
+  }
+}`,
+        timeComplexity: 'O(log(min(m, n))) -- binary search on the shorter array',
+        spaceComplexity: 'O(1)',
+    },
+};
